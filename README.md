@@ -37,7 +37,7 @@ node server.mjs
 - Палитра праздника — переменные `--ny-ice`, `--ny-gold`, `--ny-red`, `--ny-green` в `:root` и `html[data-theme="light"]`.
 - Гирлянда в hero — разметка `.garland` в `index.html`, свечения и позиции лампочек в блоке «New Year theme» в `styles.css`.
 - Снег — `<canvas id="snow">` и модуль «new year snowfall» в `app.js`. Плотность зависит от площади экрана, при `prefers-reduced-motion` снег отключается.
-- Сезонный текст — hero-лид, бейдж «С Новым годом», подпись в CTA и приветствие в футере.
+- Сезонный текст — hero-лид, подпись в CTA и приветствие в футере.
 
 ## Версия с GitHub Releases
 

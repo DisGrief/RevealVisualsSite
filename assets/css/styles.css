@@ -2143,29 +2143,6 @@ html[data-theme="light"] .snowfall {
   opacity: 0.7;
 }
 
-.hero__badges {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.pill--ny {
-  border-color: color-mix(in srgb, var(--ny-gold) 40%, var(--border));
-  color: color-mix(in srgb, var(--ny-gold) 78%, var(--text));
-  background:
-    linear-gradient(115deg, color-mix(in srgb, var(--ny-gold) 13%, transparent), color-mix(in srgb, var(--ny-ice) 13%, transparent)),
-    var(--panel);
-  box-shadow: 0 0 26px -12px color-mix(in srgb, var(--ny-gold) 65%, transparent);
-}
-
-.pill--ny .ico {
-  width: 15px;
-  height: 15px;
-  color: currentColor;
-  opacity: 0.95;
-}
-
 .hero__title-outline {
   -webkit-text-stroke-color: color-mix(in srgb, var(--ny-ice) 42%, var(--text));
   background: linear-gradient(180deg, transparent 26%, color-mix(in srgb, var(--ny-ice) 12%, transparent));
