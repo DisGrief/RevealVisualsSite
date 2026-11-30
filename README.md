@@ -12,6 +12,8 @@
 - `assets/configs/zombi.json` — конфиг «КФГ by Zombi».
 - `assets/img/configs/zombi-bg.png`, `zombi-sky.jpg`, `zombi-fps.png` — скрины карточки Zombi (фон, небо, FPS).
 - `assets/css/styles.css` — дизайн-система, тёмная и светлая темы, компонент сравнения, новогодние акценты.
+- `assets/css/fonts.css` — `@font-face` для локальных шрифтов.
+- `assets/fonts/*.woff2` — Inter и Unbounded (cyrillic + latin), variable, без внешних CDN.
 - `assets/js/app.js` — тема, мобильное меню, ползунок до/после, синхронизация версии с GitHub, прогресс «скачивания», снег на canvas, тосты.
 - `assets/js/config.js` — один файл для настройки: владелец и имя репозитория с релизами.
 - `server.mjs` — необязательный локальный статический сервер без зависимостей.
@@ -31,6 +33,7 @@ node server.mjs
 - Кадры сравнения — замените `assets/img/before.jpg` и `assets/img/after.jpg` (16:9), разметка секции `#compare` в `index.html`.
 - Стартовое положение ползунка — `--pos` на `#compareFrame` и `comparePos` в `assets/js/app.js`.
 - Выбранная тема хранится в `localStorage` (`reveal_theme`).
+- Шрифты лежат в `assets/fonts/`, подключены через `assets/css/fonts.css`. Внешний Google Fonts не используется — страница не зависит от CDN.
 
 ## Новогодняя тема
 
