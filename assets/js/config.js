@@ -9,7 +9,7 @@ window.REVEAL_RELEASE = {
   assetPattern: /\.exe$/i,   // какой файл из релиза считать установщиком
 
   // Зеркало: прямая ссылка на копию установщика (в разметке её не видно)
-  mirrorUrl: 'https://www.dropbox.com/scl/fi/mwcdb9g03mkn5aplykzma/RevealLauncher.exe?rlkey=5dsqoktktwlm3tge9df5gv06z&st=9c32qq25&dl=1',
+  mirrorUrl: 'https://www.dropbox.com/scl/fi/mwcdb9g03mkn5aplykzma/RevealLauncher.exe?rlkey=5dsqoktktwlm3tge9df5gv06z&st=mo3m7wb1&e=1&dl=1',
 
   // Значения, которые видны до ответа GitHub и если API недоступен
   fallbackVersion: '1.5.2',
