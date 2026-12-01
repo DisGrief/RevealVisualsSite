@@ -14,8 +14,8 @@
 - `assets/css/styles.css` — дизайн-система, тёмная и светлая темы, компонент сравнения, новогодние акценты.
 - `assets/css/fonts.css` — `@font-face` для локальных шрифтов.
 - `assets/fonts/*.woff2` — Inter и Unbounded (cyrillic + latin), variable, без внешних CDN.
-- `assets/js/app.js` — тема, мобильное меню, ползунок до/после, синхронизация версии с GitHub, прогресс «скачивания», снег на canvas, тосты.
-- `assets/js/config.js` — один файл для настройки: владелец и имя репозитория с релизами.
+- `assets/js/app.js` — тема, мобильное меню, ползунок до/после, синхронизация версии лаунчера с сервером, прогресс «скачивания», снег на canvas, тосты.
+- `assets/js/config.js` — один файл для настройки: адреса манифеста и установщика на `api.revealvisuals.fun`.
 - `server.mjs` — необязательный локальный статический сервер без зависимостей.
 
 ## Запуск
@@ -42,33 +42,28 @@ node server.mjs
 - Снег — `<canvas id="snow">` и модуль «new year snowfall» в `app.js`. Плотность зависит от площади экрана, при `prefers-reduced-motion` снег отключается.
 - Сезонный текст — hero-лид, подпись в CTA и приветствие в футере.
 
-## Версия с GitHub Releases
+## Версия лаунчера
 
-Сайт сам подтягивает последний релиз — версия, размер и ссылка на установщик меняются без правок кода.
+Лаунчер раздаётся с собственного сервера `api.revealvisuals.fun`, GitHub-релизов больше нет. Страница берёт версию, размер и ссылку из манифеста апдейтера.
 
 1. Откройте `assets/js/config.js`.
-2. Заполните два поля:
+2. Проверьте поля:
 
 ```js
 window.REVEAL_RELEASE = {
-  owner: 'reveal-team',      // ник или организация
-  repo: 'reveal-launcher',   // репозиторий с релизами
-  assetPattern: /\.exe$/i,   // что считать установщиком
-  fallbackVersion: '1.5.2',
-  fallbackSize: '133 МБ'
+  manifestUrl: 'https://api.revealvisuals.fun/updater/?key=…', // манифест с версией
+  loaderUrl: 'https://api.revealvisuals.fun/loader/?key=…',   // установщик
+  mirrorUrl: '…',                                            // резервная копия
+  fallbackVersion: '2.3',
+  fallbackSize: '128 МБ'
 };
 ```
 
-3. Задеплойте страницу. Дальше цикл такой: залили новый установщик в GitHub → нажали «Publish release» → сайт сам показывает новую версию.
+3. При выпуске новой сборки версия поднимается в двух местах — `RevealLauncher.csproj` (`<Version>`) и манифест `update.json` на сервере, — а `fallbackVersion` и `fallbackSize` в конфиге повторяют её вручную.
 
-Что обновляется автоматически:
+Обновляется из манифеста: все места с версией, размер, ссылка кнопки «Скачать лаунчер» (`loaderUrl`) и подсказка на «Changelog» (первая строка `notes`).
 
-- все места с версией (шапка, карточка установки, сравнение, блок «бесплатно», таблица сборок) — из тега релиза (`v1.5.3` → `1.5.3`);
-- размер установщика — из ассета `.exe`;
-- кнопка «Скачать лаунчер» отдаёт файл по `browser_download_url`;
-- «Зеркало» и «Changelog» в футере — ссылка на ассет и первая строка описания релиза.
-
-Детали: репозиторий должен быть публичным; версия из кеша рисуется сразу, а сам GitHub опрашивается не чаще раза в 5 минут (кеш в `localStorage`, ключ `reveal_release`) — это бережёт лимит 60 запросов в час на IP. Если API недоступен или поля не заполнены — показываются `fallbackVersion` и `fallbackSize`.
+Детали: API живёт на другом домене и не отдаёт `Access-Control-Allow-Origin`, поэтому браузер его чтение блокирует — страница показывает значения из `fallback*`. Код уже читает `launcher.version`, `launcher.size` и `launcher.notes` (кеш 5 минут, ключ `reveal_release` в `localStorage`), так что после включения CORS версия начнёт подтягиваться сама, без правок.
 
 ## Конфиги
 
@@ -81,30 +76,38 @@ window.REVEAL_RELEASE = {
 
 ## Свой домен
 
-Сайт живёт на GitHub Pages и открывается по адресу **https://revealvisuals.griefworlds.ru/**. В корне репозитория лежит `CNAME` с этим доменом, HTTPS включён принудительно.
+Сайт живёт на GitHub Pages и открывается по адресу **https://revealvisuals.fun/**. В корне репозитория лежит `CNAME` с этим доменом, HTTPS включён принудительно.
 
 Если домен нужно переехать:
 
-1. В DNS-панели домена `griefworlds.ru` (сейчас это Vercel → Domains → `griefworlds.ru` → DNS Records) поставьте запись:
+1. В DNS домена `revealvisuals.fun` (нейм-серверы Cloudflare) записи должны смотреть прямо на GitHub Pages, прокси выключен — **DNS only**, серое облако:
 
 ```
-Тип:   CNAME
-Имя:   revealvisuals
-Значение: disgrief.github.io
-TTL:   300 / Auto
+A     @     185.199.108.153
+A     @     185.199.109.153
+A     @     185.199.110.153
+A     @     185.199.111.153
+CNAME www   disgrief.github.io      (по желанию: GitHub сам отдаст 301 на апекс)
 ```
 
-2. После того как запись разойдётся, включите домен в Pages:
+2. Включите домен в Pages:
 
 ```bash
-gh api -X PUT repos/DisGrief/RevealVisualsSite/pages \
-  -f cname=revealvisuals.griefworlds.ru -f build_type=legacy
+'{"cname":"revealvisuals.fun"}' | gh api -X PUT repos/DisGrief/RevealVisualsSite/pages --input -
 ```
 
-3. Дождитесь статуса `certificate approved` и включите принудительный HTTPS:
+3. Если сертификат не выпустился (в ответе `cert: null`, а HTTPS отдаёт `CN=*.github.io` и браузер ругается на имя), перевыпустите его — снять домен и добавить заново. Это единственное, что ставит выпуск в очередь:
 
 ```bash
-gh api -X PUT repos/DisGrief/RevealVisualsSite/pages -F https_enforced=true
+'{"cname":null}' | gh api -X PUT repos/DisGrief/RevealVisualsSite/pages --input -
+'{"cname":"revealvisuals.fun"}' | gh api -X PUT repos/DisGrief/RevealVisualsSite/pages --input -
+```
+
+4. Проверьте статус и включите принудительный HTTPS:
+
+```bash
+gh api repos/DisGrief/RevealVisualsSite/pages --jq '{cname,status,https_enforced,cert:.https_certificate.state}'
+'{"cname":"revealvisuals.fun","https_enforced":true}' | gh api -X PUT repos/DisGrief/RevealVisualsSite/pages --input -
 ```
 
 Файл `CNAME` в корне репозитория делает то же самое — GitHub читает его при сборке. После привязки домена старый адрес `disgrief.github.io/RevealVisualsSite/` отдаёт 301 на кастомный домен.
@@ -115,7 +118,7 @@ gh api -X PUT repos/DisGrief/RevealVisualsSite/pages -F https_enforced=true
 
 ## Демо-моменты
 
-- Кнопка «Скачать лаунчер» показывает прогресс и тост; файл она отдаёт после заполнения `owner`/`repo` в `assets/js/config.js`.
+- Кнопка «Скачать лаунчер» показывает прогресс и тост, а файл отдаёт по `loaderUrl` из `assets/js/config.js`.
 - «Зеркало» — прямая ссылка на Dropbox-копию установщика. URL живёт в `assets/js/config.js` (`mirrorUrl`), в разметке его нет: при наведении браузер показывает только адрес сайта.
 - Ссылки соцсетей и служебные ссылки футера помечены `data-toast` и показывают демо-уведомление.
 - Страница не связана с Mojang Studios и Microsoft.

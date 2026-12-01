@@ -262,14 +262,14 @@
     paintCompare(comparePos);
   }
 
-  /* ------------------------------------------------------- github releases */
+  /* ------------------------------------------------ launcher (api.revealvisuals) */
 
   var REL = window.REVEAL_RELEASE || {};
 
   var release = {
-    version: REL.fallbackVersion || '1.5.2',
-    size: REL.fallbackSize || '137 МБ',
-    url: '',
+    version: REL.fallbackVersion || '2.3',
+    size: REL.fallbackSize || '128 МБ',
+    url: REL.loaderUrl || '',
     notes: ''
   };
 
@@ -297,7 +297,7 @@
   }
 
   (function syncRelease() {
-    if (!REL.owner || !REL.repo) {
+    if (!REL.manifestUrl) {
       applyRelease();
       return;
     }
@@ -305,7 +305,7 @@
     function commit(data) {
       if (data.version) release.version = data.version;
       if (data.size) release.size = data.size;
-      release.url = data.url || '';
+      if (data.url) release.url = data.url;
       release.notes = data.notes || '';
       applyRelease();
     }
@@ -316,26 +316,21 @@
     var fresh = saved && saved.at && Date.now() - saved.at < 300000;
     if (fresh) return;
 
-    fetch('https://api.github.com/repos/' + REL.owner + '/' + REL.repo + '/releases/latest', {
-      headers: { Accept: 'application/vnd.github+json' }
-    })
+    fetch(REL.manifestUrl, { cache: 'no-store' })
       .then(function (response) {
-        if (!response.ok) throw new Error('GitHub ' + response.status);
+        if (!response.ok) throw new Error('API ' + response.status);
         return response.json();
       })
       .then(function (data) {
-        var version = String(data.tag_name || data.name || '').replace(/^[vV]/, '').trim();
-        if (!version) throw new Error('Нет тега');
-
-        var pattern = REL.assetPattern || /\.exe$/i;
-        var assets = data.assets || [];
-        var installer = assets.filter(function (asset) { return pattern.test(asset.name); })[0] || assets[0] || null;
+        var launcher = data.launcher || {};
+        var version = String(launcher.version || '').replace(/^[vV]/, '').trim();
+        if (!version) throw new Error('Нет версии');
 
         var payload = {
           version: version,
-          size: installer && installer.size ? formatSize(installer.size) : release.size,
-          url: installer ? installer.browser_download_url : (data.html_url || ''),
-          notes: String(data.body || '').split('\n')[0].replace(/^#+\s*/, '').slice(0, 100)
+          size: launcher.size ? formatSize(launcher.size) : release.size,
+          url: REL.loaderUrl || release.url,
+          notes: String(launcher.notes || '').split('\n')[0].slice(0, 100)
         };
 
         commit(payload);
@@ -377,7 +372,8 @@
           window.clearInterval(tick);
           if (progressText) progressText.textContent = 'Готово · ' + release.size;
           toast('Установщик готов', 'Reveal Launcher v' + release.version + ' · ' + release.size + '.');
-          if (release.url) window.location.href = release.url;
+          var target = release.url || REL.mirrorUrl;
+          if (target) window.location.href = target;
           window.setTimeout(function () {
             if (progress) progress.hidden = true;
             if (progressBar) progressBar.style.width = '0';
