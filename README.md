@@ -119,6 +119,6 @@ gh api repos/DisGrief/RevealVisualsSite/pages --jq '{cname,status,https_enforced
 ## Демо-моменты
 
 - Кнопка «Скачать лаунчер» показывает прогресс и тост, а файл отдаёт по `loaderUrl` из `assets/js/config.js`.
-- «Зеркало» — прямая ссылка на Dropbox-копию установщика. URL живёт в `assets/js/config.js` (`mirrorUrl`), в разметке его нет: при наведении браузер показывает только адрес сайта.
+- `mirrorUrl` в `assets/js/config.js` — резервная ссылка на копию установщика. Отдельной кнопки нет: она подставляется, только если `loaderUrl` не задан.
 - Ссылки соцсетей и служебные ссылки футера помечены `data-toast` и показывают демо-уведомление.
 - Страница не связана с Mojang Studios и Microsoft.
