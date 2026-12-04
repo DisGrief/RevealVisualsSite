@@ -309,15 +309,16 @@
     function commit(data) {
       if (data.version) release.version = data.version;
       if (data.size) release.size = data.size;
-      if (data.url) release.url = data.url;
+      release.url = REL.loaderUrl || data.url || REL.mirrorUrl || '';
       release.notes = data.notes || '';
       applyRelease();
     }
 
     var saved = load('reveal_release', null);
-    if (saved && saved.data) commit(saved.data);
+    var savedAge = saved && saved.at ? Date.now() - saved.at : Infinity;
+    if (saved && saved.data && savedAge < 21600000) commit(saved.data);
 
-    var fresh = saved && saved.at && Date.now() - saved.at < 300000;
+    var fresh = savedAge < 300000;
     if (fresh) return;
 
     fetch(REL.manifestUrl, { cache: 'no-store' })
