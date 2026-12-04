@@ -1,3 +1,5 @@
+#reveal
+
 (function () {
   'use strict';
 
