@@ -346,13 +346,6 @@
 
   /* -------------------------------------------------------------- download */
 
-  var mirrorBtn = $('#mirrorBtn');
-  if (mirrorBtn) {
-    mirrorBtn.addEventListener('click', function () {
-      if (REL.mirrorUrl) window.location.href = REL.mirrorUrl;
-    });
-  }
-
   var downloadBtn = $('#downloadBtn');
   var progress = $('#dlProgress');
   var progressBar = progress ? progress.querySelector('.progress__bar i') : null;
