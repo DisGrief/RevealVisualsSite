@@ -112,6 +112,34 @@ gh api repos/DisGrief/RevealVisualsSite/pages --jq '{cname,status,https_enforced
 
 Файл `CNAME` в корне репозитория делает то же самое — GitHub читает его при сборке. После привязки домена старый адрес `disgrief.github.io/RevealVisualsSite/` отдаёт 301 на кастомный домен.
 
+## Проверка на робота (Cloudflare Turnstile)
+
+На входе в сайт стоит Turnstile-гейт: оверлей `.gate`, виджет Cloudflare, после успеха — `sessionStorage.reveal_gate = 'ok'` до конца сессии вкладки. Пока `siteKey` пустой, гейт выключен и сайт открывается сразу.
+
+1. Cloudflare Dashboard → **Turnstile** → **Add widget**. Домены: `revealvisuals.fun` (при локальной проверке добавьте `localhost`). Режим — Managed.
+2. Публичный site key вставьте в `index.html`:
+
+```js
+window.REVEAL_TURNSTILE = {
+  siteKey: '0x4AAA...',
+  action: 'site-entry',
+  verifyUrl: 'https://reveal-turnstile.<account>.workers.dev/'
+};
+```
+
+3. `verifyUrl` — воркер из `cloudflare/turnstile-worker.js`. Он проверяет токен через `siteverify`, сверяет `hostname` и `action` и отдаёт `{ success: true }`. Без воркера гейт доверяет токену на клиенте — это экран, а не стена: обойти можно через DevTools.
+4. Деплой воркера:
+
+```bash
+npx wrangler deploy cloudflare/turnstile-worker.js --name reveal-turnstile
+npx wrangler secret put TURNSTILE_SECRET    # secret key виджета
+npx wrangler deploy --var EXPECTED_HOSTNAME:revealvisuals.fun
+```
+
+5. Настоящая защита всей зоны (а не только страницы) делается на стороне Cloudflare: домен должен быть proxied (оранжевое облако), SSL/TLS — **Full**, затем WAF → Managed Challenge или Turnstile на `revealvisuals.fun/*`. Это меняет схему DNS для GitHub Pages, поэтому включайте осознанно и после этого проверьте выдачу сертификата и редирект HTTP → HTTPS.
+
+Гейт не трогает `api.revealvisuals.fun`: лаунчер, манифест и загрузка обновлений работают как раньше.
+
 ## Деплой
 
 Это статика: загрузите `index.html` и папку `assets` на GitHub Pages, Netlify, Vercel или любой веб-сервер. `server.mjs` для продакшена не нужен.
