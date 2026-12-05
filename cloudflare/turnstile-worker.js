@@ -1,7 +1,3 @@
-// Cloudflare Worker: серверная проверка токена Turnstile.
-// Деплой: wrangler deploy cloudflare/turnstile-worker.js --name reveal-turnstile
-// Секрет: wrangler secret put TURNSTILE_SECRET
-// Переменные: TURNSTILE_SECRET (обязательно), EXPECTED_HOSTNAME, EXPECTED_ACTION.
 
 const ALLOWED_ORIGINS = [
   'https://revealvisuals.fun',
