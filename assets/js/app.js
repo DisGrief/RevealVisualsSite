@@ -69,6 +69,127 @@
     });
   }
 
+  /* ------------------------------------------------------------------ gate */
+
+  (function gateInit() {
+    var gate = $('#gate');
+    if (!gate) return;
+
+    var cfg = window.REVEAL_TURNSTILE;
+    var slot = $('#turnstileSlot');
+    var hint = $('#gateHint');
+
+    function releaseGate() {
+      root.removeAttribute('data-gate');
+      gate.classList.add('is-out');
+      window.setTimeout(function () { gate.hidden = true; }, 460);
+    }
+
+    if (!cfg || !cfg.siteKey || !slot) {
+      root.removeAttribute('data-gate');
+      gate.hidden = true;
+      return;
+    }
+
+    try {
+      if (sessionStorage.getItem('reveal_gate') === 'ok') {
+        root.removeAttribute('data-gate');
+        gate.hidden = true;
+        return;
+      }
+    } catch (e) { /* storage blocked */ }
+
+    var solved = false;
+    var widget = null;
+
+    function say(text, isError) {
+      if (!hint) return;
+      hint.textContent = text || '';
+      hint.classList.toggle('is-error', !!isError);
+    }
+
+    function pass() {
+      if (solved) return;
+      solved = true;
+      try { sessionStorage.setItem('reveal_gate', 'ok'); } catch (e) { /* storage blocked */ }
+      say('Готово. Заходим.');
+      releaseGate();
+    }
+
+    function verify(token) {
+      if (!cfg.verifyUrl) {
+        pass();
+        return;
+      }
+      say('Проверяем ответ…');
+      fetch(cfg.verifyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: token })
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          if (data && data.success === true) {
+            pass();
+            return;
+          }
+          throw new Error('rejected');
+        })
+        .catch(function () {
+          say('Не удалось подтвердить проверку. Пройдите её ещё раз.', true);
+          if (widget && window.turnstile) window.turnstile.reset(widget);
+        });
+    }
+
+    function render() {
+      if (widget !== null || !window.turnstile) return;
+      widget = window.turnstile.render(slot, {
+        sitekey: cfg.siteKey,
+        action: cfg.action || 'site-entry',
+        theme: root.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
+        language: 'ru',
+        size: 'normal',
+        callback: verify,
+        'error-callback': function () {
+          say('Виджет не загрузился. Обновите страницу.', true);
+        },
+        'expired-callback': function () {
+          say('Проверка истекла. Пройдите её снова.', true);
+        }
+      });
+    }
+
+    gate.hidden = false;
+    root.setAttribute('data-gate', '1');
+
+    var script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = render;
+    script.onerror = function () {
+      say('Cloudflare недоступен. Проверьте соединение и обновите страницу.', true);
+    };
+    document.head.appendChild(script);
+
+    var waited = 0;
+    var tick = window.setInterval(function () {
+      if (window.turnstile) {
+        window.clearInterval(tick);
+        render();
+        return;
+      }
+      waited += 250;
+      if (waited > 12000) {
+        window.clearInterval(tick);
+        say('Проверка не загрузилась. Обновите страницу.', true);
+      }
+    }, 250);
+  })();
+
   /* ------------------------------------------------------------ navigation */
 
   var burger = $('#burger');
