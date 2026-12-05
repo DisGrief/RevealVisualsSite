@@ -2354,3 +2354,121 @@ html[data-theme="light"] .garland__wire path {
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ------------------------------------------------------------------- gate */
+
+html[data-gate="1"] {
+  overflow: hidden;
+}
+
+html[data-gate="1"] body > *:not(.gate) {
+  visibility: hidden;
+}
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(182, 243, 107, 0.08), transparent 62%),
+    radial-gradient(90% 70% at 50% 110%, rgba(142, 216, 255, 0.08), transparent 60%),
+    rgba(5, 7, 13, 0.86);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  opacity: 1;
+  transition: opacity 0.45s var(--ease), visibility 0.45s var(--ease);
+}
+
+.gate[hidden] {
+  display: none;
+}
+
+.gate.is-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gate__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 420px);
+  padding: 34px 30px 30px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--panel-strong) 92%, transparent);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+
+.gate__mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+
+.gate__mark .brand__logo {
+  width: 27px;
+  height: 28px;
+}
+
+.gate__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.gate__text {
+  max-width: 32ch;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.gate__slot {
+  display: flex;
+  justify-content: center;
+  min-height: 66px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.gate__hint {
+  min-height: 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+.gate__hint.is-error {
+  color: var(--danger);
+}
+
+[data-theme="light"] .gate {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(182, 243, 107, 0.16), transparent 62%),
+    radial-gradient(90% 70% at 50% 110%, rgba(142, 216, 255, 0.2), transparent 60%),
+    rgba(243, 247, 251, 0.9);
+}
+
+[data-theme="light"] .gate__card {
+  box-shadow: 0 24px 60px -28px rgba(15, 23, 42, 0.35);
+}
+
+@media (max-width: 480px) {
+  .gate__card { padding: 28px 20px 24px; }
+  .gate__title { font-size: 1.05rem; }
+}
+
