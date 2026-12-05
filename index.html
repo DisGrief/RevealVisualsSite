@@ -27,10 +27,6 @@
   })();
 </script>
 <script>
-  /* Cloudflare Turnstile. Вставьте публичный site key виджета —
-     без него проверка выключена и сайт открывается сразу.
-     verifyUrl необязателен: адрес воркера с проверкой токена
-     (cloudflare/turnstile-worker.js). */
   window.REVEAL_TURNSTILE = {
     siteKey: '0x4AAAAAAGhJX90pm6EkHxS2',
     action: 'site-entry',
@@ -55,7 +51,7 @@
   <div class="gate__card">
     <span class="gate__mark" aria-hidden="true"><span class="brand__logo"></span></span>
     <b class="gate__title" id="gateTitle">Проверка на робота</b>
-    <span class="gate__text">Cloudflare проверяет, что вы человек. Обычно достаточно одной галочки.</span>
+    <span class="gate__text">Проверка покажет, человек ли вы.</span>
     <div class="gate__slot" id="turnstileSlot"></div>
     <span class="gate__hint" id="gateHint" role="status" aria-live="polite"></span>
     <button class="gate__retry" id="gateRetry" type="button" hidden>Повторить проверку</button>
