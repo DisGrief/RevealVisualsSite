@@ -146,7 +146,7 @@
           throw new Error('rejected');
         })
         .catch(function () {
-          say('Не удалось подтвердить проверку. Пройдите её ещё раз.', true, false);
+          say('Не удалось проверку проверку. Попробуйте ещё раз.', true, false);
           if (widget && window.turnstile) window.turnstile.reset(widget);
         });
     }
@@ -178,7 +178,7 @@
     script.defer = true;
     script.onload = render;
     script.onerror = function () {
-      say('Cloudflare недоступен. Проверьте соединение и обновите страницу.', true, true);
+      say('Проверка недоступна. Проверьте соединение и обновите страницу.', true, true);
     };
     document.head.appendChild(script);
 
