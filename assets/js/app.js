@@ -101,11 +101,18 @@
 
     var solved = false;
     var widget = null;
+    var retry = $('#gateRetry');
 
-    function say(text, isError) {
-      if (!hint) return;
-      hint.textContent = text || '';
-      hint.classList.toggle('is-error', !!isError);
+    if (retry) {
+      retry.addEventListener('click', function () { window.location.reload(); });
+    }
+
+    function say(text, isError, canRetry) {
+      if (hint) {
+        hint.textContent = text || '';
+        hint.classList.toggle('is-error', !!isError);
+      }
+      if (retry) retry.hidden = !canRetry;
     }
 
     function pass() {
@@ -139,7 +146,7 @@
           throw new Error('rejected');
         })
         .catch(function () {
-          say('Не удалось подтвердить проверку. Пройдите её ещё раз.', true);
+          say('Не удалось подтвердить проверку. Пройдите её ещё раз.', true, false);
           if (widget && window.turnstile) window.turnstile.reset(widget);
         });
     }
@@ -154,10 +161,10 @@
         size: 'normal',
         callback: verify,
         'error-callback': function () {
-          say('Виджет не загрузился. Обновите страницу.', true);
+          say('Проверка не пройдена. Попробуйте ещё раз.', true, true);
         },
         'expired-callback': function () {
-          say('Проверка истекла. Пройдите её снова.', true);
+          say('Проверка истекла. Пройдите её снова.', true, false);
         }
       });
     }
@@ -171,7 +178,7 @@
     script.defer = true;
     script.onload = render;
     script.onerror = function () {
-      say('Cloudflare недоступен. Проверьте соединение и обновите страницу.', true);
+      say('Cloudflare недоступен. Проверьте соединение и обновите страницу.', true, true);
     };
     document.head.appendChild(script);
 
@@ -185,7 +192,7 @@
       waited += 250;
       if (waited > 12000) {
         window.clearInterval(tick);
-        say('Проверка не загрузилась. Обновите страницу.', true);
+        say('Проверка не загрузилась. Обновите страницу.', true, true);
       }
     }, 250);
   })();
